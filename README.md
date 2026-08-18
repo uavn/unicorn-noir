@@ -1,63 +1,63 @@
-# js13k 2026 — платформер
+# js13k 2026 — Unicorn Noir
 
-**Unicorn Noir** — детектив на 7 локацій. Єдиноріг допитує свідків і на підставі
-їхніх свідчень визначає, хто вкрав колір; за кожен розкритий випадок до світу
-повертається один колір веселки. Канвас-движок у стилі Unity (GameObject +
-компоненти-скрипти), камера, спрайти, мінімальна фізика; збірка пакується
-в один HTML-файл під ліміт 13 312 байт.
+**Unicorn Noir** is a detective game across 7 locations. A unicorn questions
+witnesses and works out from their statements who stole a color; every solved
+case brings one color of the rainbow back to the world. Unity-style canvas
+engine (GameObject + script components), camera, sprites, minimal physics; the
+build is packed into a single HTML file under the 13,312-byte limit.
 
-## Команди
+## Commands
 
 ```bash
 npm i
-npm run dev        # webpack-dev-server на :1313, hot-reload
-npm run build      # dist/index.html + dist/game.zip (+ звіт про розмір)
-npm run build:raw  # те саме, але без roadroller (зручно дебажити прод-збірку)
-npm test           # прогін движка й рівня в мок-DOM, без браузера
-PROPS=1 npm run build   # + мангл властивостей (~4% зверху, перевіряй гру після!)
+npm run dev        # webpack-dev-server on :1313, hot reload
+npm run build      # dist/index.html + dist/game.zip (+ size report)
+npm run build:raw  # same, but without roadroller (handy for debugging the prod build)
+npm test           # runs the engine and levels in a mock DOM, no browser
+PROPS=1 npm run build   # + property mangling (~4% extra, test the game afterwards!)
 ```
 
-Поточний розмір: **13 264 B із 13 312 B** — запас ~48 B. Ліміт майже вибрано:
-будь-який новий контент треба компенсувати скороченням деінде. `PROPS=1` дає
-ще ~200 B, якщо знадобиться.
+Current size: **12,696 B of 13,312 B** — about 616 B to spare. The budget is
+nearly spent: any new content has to be paid for by cutting something else.
+`PROPS=1` frees up another ~200 B if needed.
 
-## Як пакується
+## How it is packed
 
-1. `webpack` → один IIFE-бандл `dist/b.js`, terser із `passes:5`, `unsafe`, `toplevel`.
-2. `roadroller` стискає JS у самороздувний `<script>` (11.4 KiB → 5.4 KiB).
-3. `scripts/pack.js` вклеює мініфікований CSS та скрипт у мінімальний HTML без зайвих тегів.
-4. `zip -9`, далі — `advzip -z -4` або `ect -9 -zip`, якщо встановлені
-   (`brew install advancecomp` дає ще 2-5%).
+1. `webpack` → a single IIFE bundle `dist/b.js`, terser with `passes:5`, `unsafe`, `toplevel`.
+2. `roadroller` compresses the JS into a self-extracting `<script>` (38.2 KiB → 15.7 KiB).
+3. `scripts/pack.js` inlines the minified CSS and the script into a minimal HTML with no extra tags.
+4. `zip -9`, then `advzip -z -4` or `ect -9 -zip` if installed
+   (`brew install advancecomp` gains another 2–5%).
 
-## Структура
+## Structure
 
-| Файл | Що це |
+| File | What it is |
 |---|---|
-| [src/index.js](src/index.js) | точка входу: створити сцену й запустити движок |
-| [src/engine/core.js](src/engine/core.js) | `GameObject`, `Scene`, `Engine` (цикл із фіксованим кроком 1/60) |
-| [src/engine/component.js](src/engine/component.js) | `Component` — аналог MonoBehaviour |
-| [src/engine/physics.js](src/engine/physics.js) | `Body` (rigidbody + AABB-колайдер), `Physics` |
-| [src/engine/camera.js](src/engine/camera.js) | слідування, зум, межі рівня |
-| [src/engine/input.js](src/engine/input.js) | клавіатура: `down/press`, `axisX()`, `axisY()` |
-| [src/game/state.js](src/game/state.js) | лічильник повернутих кольорів + єдина палітра гри |
-| [src/game/scenes.js](src/game/scenes.js) | усі 7 локацій: декор, дерева діалогів, `LevelScene` |
-| [src/game/dialog.js](src/game/dialog.js) | вікно допиту, вибір реплік, звинувачення |
-| [src/game/topdown.js](src/game/topdown.js) | керування єдинорогом (вид згори) |
-| [test/smoke.js](test/smoke.js) | перевірки даних розслідування й рендера всіх рівнів |
-| [test/shot.js](test/shot.js) | dev-харнес: рендерить один рівень за `#N` для знімків |
+| [src/index.js](src/index.js) | entry point: create the scene and start the engine |
+| [src/engine/core.js](src/engine/core.js) | `GameObject`, `Scene`, `Engine` (fixed 1/60 step loop) |
+| [src/engine/component.js](src/engine/component.js) | `Component` — the MonoBehaviour equivalent |
+| [src/engine/physics.js](src/engine/physics.js) | `Body` (rigidbody + AABB collider), `Physics` |
+| [src/engine/camera.js](src/engine/camera.js) | follow, zoom, level bounds |
+| [src/engine/input.js](src/engine/input.js) | keyboard: `down/press`, `axisX()`, `axisY()` |
+| [src/game/state.js](src/game/state.js) | counter of recovered colors + the game's single palette |
+| [src/game/scenes.js](src/game/scenes.js) | all 7 locations: decor, dialog trees, `LevelScene` |
+| [src/game/dialog.js](src/game/dialog.js) | interrogation window, reply choice, accusation |
+| [src/game/topdown.js](src/game/topdown.js) | unicorn controls (top-down view) |
+| [test/smoke.js](test/smoke.js) | checks on the case data and on rendering every level |
+| [test/shot.js](test/shot.js) | dev harness: renders a single level by `#N` for screenshots |
 
-## API за 30 секунд
+## The API in 30 seconds
 
 ```js
 const scene = new Scene();
 
 const go = scene.add(new GameObject(16, 16));
-go.add(new Body(6, 6, { ox: -3, oy: -3 }));    // колайдер 6x6 зі зсувом у центр
+go.add(new Body(6, 6, { ox: -3, oy: -3 }));    // 6x6 collider, offset to the center
 
 class MyScript extends Component {
   start() { this.b = this.go.get(Body); }      // get() = GetComponent
   update(dt) { this.b.vx = Input.axisX() * 90; }
-  draw(ctx) { ctx.fillRect(-3, -3, 6, 6); }    // вже у координатах об'єкта
+  draw(ctx) { ctx.fillRect(-3, -3, 6, 6); }    // already in object coordinates
 }
 go.add(new MyScript());
 
@@ -66,59 +66,62 @@ scene.camera.limit = { x: 0, y: 0, w: 240, h: 150 };
 new Engine(scene, 'c').run();
 ```
 
-Порядок малювання — за `go.layer` (менше = нижче). Компонент малюється у вже
-зміщеній системі координат свого об'єкта.
+Draw order follows `go.layer` (lower = drawn below). A component draws in the
+already-translated coordinate system of its own object.
 
 ### Body
 
-`kind`: `'dyn'` — рухається зі швидкістю `vx/vy`, `'solid'` — нерухома перепона.
-Рух розв'язується по осях окремо (спершу X, потім Y) — без застрягання в кутах.
-Гравітації немає: гра має вид згори.
+`kind`: `'dyn'` — moves with velocity `vx/vy`, `'solid'` — an immovable obstacle.
+Movement is resolved per axis (X first, then Y), so nothing gets stuck in corners.
+There is no gravity: the game is top-down.
 
-## Локації, кольори, палітра
+## Locations, colors, palette
 
-Кожен рівень малюється сірим плюс тими кольорами, які єдиноріг уже повернув:
-рівень 1 — без кольору взагалі, 2 — червоний, 3 — +помаранчевий, і так до 7.
-Палітра одна на всю гру — [src/game/state.js](src/game/state.js): індекси 0–9 це
-сірі від темного до світлого, 10–16 — сім кольорів веселки. Декор звертається
-до неї числом (`F(5, x, y, w, h)`), а не хекс-рядком — так і компактніше,
-і тони лишаються узгодженими.
+Every level is drawn in gray plus the colors the unicorn has already brought
+back: level 1 has no color at all, level 2 has red, level 3 adds orange, and so
+on up to 7. There is one palette for the whole game —
+[src/game/state.js](src/game/state.js): indices 0–9 are grays from dark to
+light, 10–16 are the seven rainbow colors. Decor refers to it by number
+(`F(5, x, y, w, h)`) instead of a hex string — that is both more compact and
+keeps the tones consistent.
 
-| # | Локація | Повернений колір | Злодій |
+| # | Location | Color in the scene | Thief |
 |---|---|---|---|
 | 1 | BAR | — | Jazz |
-| 2 | MOTEL | червоний | Hank |
-| 3 | GAS STATION | помаранчевий | Rusty |
-| 4 | BRIDGE | жовтий | Hugo Crane |
-| 5 | DINER | зелений | Peg Flynn |
-| 6 | FOREST | синій | Gus Thorn |
-| 7 | POLICE | індиго | Chief Ward |
+| 2 | MOTEL | red | Hank |
+| 3 | GAS STATION | orange | Rusty |
+| 4 | BRIDGE | yellow | Hugo Crane |
+| 5 | DINER | green | Peg Flynn |
+| 6 | FOREST | blue | Gus Thorn |
+| 7 | POLICE | indigo | Chief Ward |
 
-## Як влаштований допит
+## How an interrogation works
 
-У кожній локації п'ять свідків і одна повторювана схема:
+Each location has five witnesses and one repeating pattern:
 
-- **злодій** заперечує те, що бачили інші, і перекладає провину на когось;
-- **підставний** — той, кого злодій звинувачує;
-- **помилковий свідок** щиро вказує на підставного, але сам пояснює, чому його
-  свідчення ненадійне (туман, дощ, темний коридор, немає окулярів);
-- **той, хто знімає підозру** — має тверде спостереження, що виключає підставного;
-- **речовий доказ** — руйнує алібі злодія (немає свіжих позначок на бар'єрах,
-  ягід не завозили три тижні, ключ від люка лише в лісників).
+- the **thief** denies what the others saw and shifts the blame onto someone else;
+- the **scapegoat** — the person the thief accuses;
+- the **mistaken witness** honestly points at the scapegoat, but explains
+  themselves why their statement is unreliable (fog, rain, a dark corridor, no glasses);
+- the **witness who clears them** — has a firm observation that rules the scapegoat out;
+- the **physical evidence** — destroys the thief's alibi (no fresh marks on the
+  fences, no berry delivery for three weeks, only rangers have the hatch key).
 
-Тому звинувачення завжди виводиться з протиріч, а не вгадується. `npm test`
-перевіряє це механічно: один злодій на рівень, усі переходи в дереві діалогу
-ведуть у наявний вузол, кожен вузол досяжний, і жодна репліка не згадує свідка,
-якого немає на локації.
+So the accusation is always derived from contradictions rather than guessed.
+`npm test` checks this mechanically: one thief per level, every transition in a
+dialog tree leads to an existing node, every node is reachable, and no line
+mentions a witness who is not present at that location.
 
-## Де економити байти далі
+The dialog text is written at a B1–B2 English level, so the case can be solved
+by players who are not native speakers.
 
-- Найдорожче зараз — тексти допитів (~19 000 символів). Скорочення реплік дає
-  більше, ніж будь-яка оптимізація коду.
-- `PROPS=1` — мангл властивостей, ще ~200 B (terser сам резервує DOM-імена;
-  ризик лише для доступу через рядки `obj['x']`).
-- Декор звертається до палітри індексом, а не хекс-рядком — тримайся цього:
-  `F(5, x, y, w, h)` замість `F('#383838', ...)`.
-- Звук — генеруй процедурно, не клади семпли.
-- Не додавай зовнішніх залежностей у рантайм: усе, що є в `devDependencies`,
-  у зіп не потрапляє.
+## Where to save more bytes
+
+- The most expensive part right now is the interrogation text (~13,200 characters).
+  Shortening lines pays off more than any code optimization.
+- `PROPS=1` — property mangling, another ~200 B (terser reserves DOM names
+  itself; the only risk is string access such as `obj['x']`).
+- Decor refers to the palette by index, not by a hex string — stick to that:
+  `F(5, x, y, w, h)` instead of `F('#383838', ...)`.
+- Sound — generate it procedurally, do not ship samples.
+- Do not add runtime dependencies: everything in `devDependencies` stays out of the zip.
