@@ -1,0 +1,17 @@
+{
+  "servers": {
+    "blender": {
+      "command": "/opt/homebrew/bin/uvx",
+      "args": [
+        "--python",
+        "3.11",
+        "blender-mcp"
+      ],
+      "env": {
+        "BLENDER_HOST": "127.0.0.1",
+        "BLENDER_PORT": "9876",
+        "UV_PYTHON_PREFERENCE": "only-managed"
+      }
+    }
+  }
+}
